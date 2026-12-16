@@ -91,6 +91,10 @@ h2{font-size:22px;margin:0 0 4px;line-height:1.2}h3{font-size:18px;margin:28px 0
 <section class="view" id="v-home">
   <h2 id="headline">ملخص المشروع اليوم</h2><p class="sub" id="today"></p>
   <div class="kpis" id="kpis"></div>
+  <div class="row"><h3>المتوقع صرفه خلال الأيام العشرة القادمة</h3><span class="note" id="f10win"></span></div>
+  <div class="kpis" id="f10k"></div>
+  <div class="scroll" style="margin-top:12px"><table class="tbl stack" id="t-f10"></table></div>
+  <p class="note" id="f10ai"></p>
   <div class="two">
     <div><h3>تنبيهات</h3><ul class="alerts" id="alerts"></ul></div>
     <div><h3>الدفعة القادمة</h3><div id="nextpay"></div></div>
@@ -168,9 +172,10 @@ const parse=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);
 const dmy=s=>{const d=parse(s);return d?`${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`:''};
 const TODAY=iso(new Date());
 const addWork=(s,n)=>{const d=parse(s);let k=0;while(k<n){d.setDate(d.getDate()+1);if(d.getDay()!==5)k++}return iso(d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 
-const D={config:null,milestones:[],changes:[],costs:[],contracts:[],activities:[],daily:[],purchases:[],approvals:[]};
+const D={config:null,milestones:[],changes:[],costs:[],contracts:[],activities:[],daily:[],purchases:[],approvals:[],forecast:null};
 let db=null,canWrite=true;
 
 const OPTS={msStatus:['لم يُستحق','قُدّم المستخلص','معتمد','مدفوع'],chStatus:['مسودة','معتمد','مرفوض'],chKind:['إضافة','حذف','تعديل'],
@@ -213,6 +218,7 @@ function calc(){
 
 /* ---------- views ---------- */
 function home(){
+ try{forecast10()}catch(e){console.error(e)}
  const k=calc();const left=daysBetween(TODAY,k.end);
  $('#today').textContent=`اليوم ${dmy(TODAY)} · ${left>=0?`يتبقى ${left} يوماً على نهاية المدة`:`تجاوز المشروع نهاية المدة بـ ${-left} يوماً`}`;
  const gap=k.actual-k.planned;
@@ -294,6 +300,25 @@ function approvals(){
  const H=[['الرقم'],['العنوان'],['القسم / البنود'],['الإصدار'],['التقديم'],['آخر موعد للرد'],['الرد'],['تاريخ الرد'],['']];
  table('#t-ap-drw',H,A.filter(p=>p.kind==='مخطط').sort((a,b)=>(a.ord||0)-(b.ord||0)||key(a).localeCompare(key(b))).map(row),'','لا توجد مخططات مسجلة.');
  table('#t-ap-smp',H,A.filter(p=>p.kind!=='مخطط').sort((a,b)=>key(a).localeCompare(key(b))).map(row),'','لا توجد عينات مسجلة.');
+}
+function forecast10(){
+ const k0=(lbl,val,sub)=>`<div class="k"><span class="lbl">${lbl}</span><b>${val}</b><small>${sub}</small></div>`;
+ const end=addDays(TODAY,10);$('#f10win').textContent=`من ${dmy(addDays(TODAY,1))} إلى ${dmy(end)}`;
+ const rows=[];
+ for(const c of D.costs.filter(c=>c.status==='مستحق'))rows.push({t:c.desc,p:c.party,cat:c.cat,a:+c.amount||0,src:'مستحق مسجل',b:c.ref||''});
+ for(const p of D.purchases.filter(p=>p.status!=='تم التوريد'&&p.needBy&&p.needBy<=end&&+p.amount>0&&!D.costs.some(c=>c.ref&&p.note&&p.note.includes(c.ref))))rows.push({t:p.item,p:p.supplier,cat:'',a:+p.amount,src:'أمر شراء مطلوب',b:'مطلوب قبل '+dmy(p.needBy)});
+ const F=D.forecast||{};for(const i of (F.items||[]))rows.push({t:i.title,p:i.party||'',cat:i.cat||'',a:i.amount==null?null:+i.amount,src:i.kind||'تقدير',b:i.basis||''});
+ const reg=rows.filter(r=>r.src!=='تقدير'&&r.src!=='للمتابعة'&&r.a).reduce((s,r)=>s+r.a,0),est=rows.filter(r=>r.src==='تقدير'&&r.a).reduce((s,r)=>s+r.a,0);
+ const inflow=D.milestones.filter(m=>['معتمد','قُدّم المستخلص'].includes(m.status)&&(+m.amount||0)>(+m.paid||0)).reduce((s,m)=>s+(+m.amount||0)-(+m.paid||0),0);
+ const cIn=D.costs.filter(c=>c.status==='عهدة').reduce((s,c)=>s+(+c.amount||0),0),cUsed=D.costs.filter(c=>c.status==='مدفوع'&&c.fromCustody).reduce((s,c)=>s+(+c.amount||0),0);
+ $('#f10k').innerHTML=k0('إجمالي المتوقع صرفه',N(money(reg+est)),`مسجل ${N(money(reg))} + تقدير ${N(money(est))}`)+
+  k0('متوقع تحصيله من المالك',N(money(inflow)),'المتبقي من دفعات معتمدة أو مقدَّم مستخلصها')+
+  k0('رصيد العهدة',N(money(cIn-cUsed)),'متاح للمشتريات النقدية الصغيرة');
+ const pill=s=>`<span class="pill ${s==='تقدير'?'y':s==='للمتابعة'?'':'g'}">${esc(s==='تقدير'?'تقدير Claude':s)}</span>`;
+ table('#t-f10',[['البند'],['الطرف'],['المبلغ','n'],['المصدر'],['الأساس']],
+  rows.map(r=>`<tr><td>${esc(r.t)}</td><td>${esc(r.p)}</td><td class="n">${r.a==null?'—':N(money(r.a))}</td><td>${pill(r.src)}</td><td class="note">${esc(r.b)}</td></tr>`),
+  rows.length?`<td>الإجمالي المتوقع</td><td></td><td class="n">${N(money(reg+est))}</td><td colspan="2" class="note">بنود «للمتابعة» غير محتسبة في الإجمالي</td>`:'','لا توجد مبالغ متوقعة خلال الفترة.');
+ $('#f10ai').innerHTML=F.summary?`<b>تحليل Claude بتاريخ ${N(dmy(F.asOf))}:</b> ${esc(F.summary)} <br>تُحدَّث المستحقات المسجلة تلقائياً، أما التقديرات فتُحدَّث عند طلب تحليل جديد.`:'';
 }
 function partyTotals(p){const r={paid:0,due:0};for(const c of D.costs)if((c.party||'').trim()===(p||'').trim()){if(c.status==='مدفوع')r.paid+=+c.amount||0;else r.due+=+c.amount||0}return r}
 function contracts(){
@@ -380,6 +405,7 @@ function makeDb(sb){
  const done=snap=>{if(pending>0){pending--;if(!pending){clearTimeout(timer)}}$('#st').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
  const err=e=>{clearTimeout(timer);$('#st').textContent='حدثت مشكلة أثناء تحميل البيانات.'};
  db.doc('config/project').onSnapshot(s=>{D.config=s.exists?s.data():null;done(s);render()},err);
+ db.doc('forecast/next10').onSnapshot(s=>{D.forecast=s.exists?s.data():null;render()},()=>{});
  for(const c of ['milestones','changes','costs','contracts','activities','daily','purchases','approvals'])
   db.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({...d.data(),_id:d.id}));done(s);render()},err);
 })();
