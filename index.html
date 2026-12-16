@@ -276,6 +276,7 @@ function supply(){
   ps.length?`<td colspan="4">إجمالي أوامر الشراء</td><td class="n">${N(money(ps.reduce((s,p)=>s+(+p.amount||0),0)))}</td><td colspan="3"></td>`:'','لا توجد طلبات شراء.');
 }
 function approvals(){
+ const card=(lbl,val,sub,pct,cls,mark)=>`<div class="k"><span class="lbl">${lbl}</span><b>${val}</b><small>${sub}</small>${pct!=null?`<div class="bar"><i class="${cls||''}" style="width:${Math.max(0,Math.min(100,pct))}%"></i>${mark!=null?`<em style="right:${Math.max(0,Math.min(100,mark))}%"></em>`:''}</div>`:''}</div>`;
  const A=D.approvals.map(p=>{const r=p.result||(p.submitted?'قيد المراجعة':'لم يُقدَّم');const due=p.submitted?addWork(p.submitted,3):'';return {...p,r,due,late:r==='قيد المراجعة'&&due&&due<TODAY}});
  const c=f=>A.filter(f).length,ok=c(p=>p.r.startsWith('A ')||p.r.startsWith('B ')||p.r==='معتمد');
  $('#apkpis').innerHTML=card('إجمالي طلبات الاعتماد',N(A.length),`${N(c(p=>p.kind==='مخطط'))} مخطط · ${N(c(p=>p.kind!=='مخطط'))} عينة ومادة`,null)+
