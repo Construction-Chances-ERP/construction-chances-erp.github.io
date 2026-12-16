@@ -43,11 +43,11 @@ nav a.on{color:var(--ink);border-color:var(--gold)}
 </style>
 <header class="band"><div class="wrap">
   <div><h1>صالة أفراح العوجا</h1><p>عقد التشطيبات والكهرباء والميكانيكا · شركة فرص التشييد والتخطيط · 07-12-2026 إلى 10-04-2027</p></div>
-  <div><div class="status" id="st">جاري تحميل البيانات…</div><div id="who" hidden></div></div>
+  <div><div class="status" id="st">جارٍ تحميل البيانات…</div><div id="who" hidden></div></div>
 </div></header>
 <div id="login" hidden><form id="lform"><h2>تسجيل الدخول</h2><input id="lemail" type="text" placeholder="اسم المستخدم أو البريد" autocomplete="username" autocapitalize="off" required><input id="lpass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><button type="submit">دخول</button><div id="lerr"></div></form></div>
 <nav><div class="wrap">
-  <a href="#home" data-t="home">الملخص</a><a href="#income" data-t="income">الإيرادات والدفعات</a><a href="#costs" data-t="costs">المصروفات والتكلفة</a><a href="#contracts" data-t="contracts">العقود</a><a href="#works" data-t="works">التنفيذ والجدول</a><a href="#supply" data-t="supply">المشتريات والاعتمادات</a>
+  <a href="#home" data-t="home">الملخص</a><a href="#income" data-t="income">الإيرادات والدفعات</a><a href="#costs" data-t="costs">المصروفات والتكلفة</a><a href="#contracts" data-t="contracts">العقود</a><a href="#works" data-t="works">التنفيذ والجدول</a><a href="#supply" data-t="supply">المشتريات</a><a href="#approvals" data-t="approvals">اعتماد المخططات والعينات</a>
 </div></nav>
 
 <style>
@@ -112,7 +112,7 @@ h2{font-size:22px;margin:0 0 4px;line-height:1.2}h3{font-size:18px;margin:28px 0
 </section>
 
 <section class="view" id="v-contracts">
-  <h2>عقود الموردين ومقاولي الباطن</h2><p class="sub">قيمة كل عقد قبل الضريبة. المدفوع والمستحق بيتحسبوا من سجل المصروفات باسم الطرف نفسه، فاختار الاسم من القائمة وانت بتسجّل المصروف.</p>
+  <h2>عقود الموردين ومقاولي الباطن</h2><p class="sub">قيمة كل عقد قبل الضريبة. يُحتسب المدفوع والمستحق من سجل المصروفات باسم الطرف نفسه، لذا اختر الاسم من القائمة عند تسجيل المصروف.</p>
   <div class="kpis" id="ckpis"></div>
   <div class="row"><h3>العقود</h3><button class="btn" data-add="contracts">+ عقد</button></div>
   <div class="scroll"><table class="tbl stack" id="t-contracts"></table></div>
@@ -126,11 +126,18 @@ h2{font-size:22px;margin:0 0 4px;line-height:1.2}h3{font-size:18px;margin:28px 0
 </section>
 
 <section class="view" id="v-supply">
-  <h2>المشتريات والاعتمادات</h2><p class="sub">المواد طويلة التوريد أولاً، والاعتمادات بمهلة 3 أيام عمل للرد حسب المادة (9).</p>
+  <h2>المشتريات</h2><p class="sub">المواد طويلة التوريد أولاً، مع متابعة مواعيد احتياج الموقع.</p>
   <div class="row"><h3>المشتريات</h3><button class="btn" data-add="purchases">+ طلب شراء</button></div>
   <div class="scroll"><table class="tbl stack" id="t-purchases"></table></div>
-  <div class="row"><h3>الاعتمادات (عينات ومخططات ومواد)</h3><button class="btn" data-add="approvals">+ طلب اعتماد</button></div>
-  <div class="scroll"><table class="tbl stack" id="t-approvals"></table></div>
+</section>
+
+<section class="view" id="v-approvals">
+  <h2>اعتماد المخططات والعينات</h2><p class="sub">يُرد على كل طلب اعتماد خلال 3 أيام عمل من تقديمه، وتُضاف مدة أي تأخير في الرد إلى البرنامج الزمني للمشروع (المادة 9). سجّل تاريخ التقديم عند تسليم كل مخطط أو عينة لتُحتسب المهلة.</p>
+  <div class="kpis" id="apkpis"></div>
+  <div class="row"><h3>المخططات التنفيذية (شوب دروينج)</h3><button class="btn" data-add="approvals">+ طلب اعتماد</button></div>
+  <div class="scroll"><table class="tbl stack" id="t-ap-drw"></table></div>
+  <div class="row"><h3>العينات والمواد</h3></div>
+  <div class="scroll"><table class="tbl stack" id="t-ap-smp"></table></div>
 </section>
 </div></main>
 
@@ -166,7 +173,7 @@ const D={config:null,milestones:[],changes:[],costs:[],contracts:[],activities:[
 let db=null,canWrite=true;
 
 const OPTS={msStatus:['لم يُستحق','قُدّم المستخلص','معتمد','مدفوع'],chStatus:['مسودة','معتمد','مرفوض'],chKind:['إضافة','حذف','تعديل'],
- costStatus:['مستحق','مدفوع'],ctType:['مقاول باطن','مورد','مورد ومركّب'],ctStatus:['مسودة','موقّع','جاري التنفيذ','منتهي','ملغي'],purStatus:['مخطط','طلب عروض','أمر شراء','تم التوريد'],apKind:['عينة','مخطط','مادة'],apRes:['قيد المراجعة','A معتمد','B معتمد بملاحظات','C مرفوض']};
+ costStatus:['مستحق','مدفوع'],ctType:['مقاول باطن','مورد','مورد ومركّب'],ctStatus:['مسودة','موقّع','جاري التنفيذ','منتهي','ملغي'],purStatus:['مخطط','طلب عروض','أمر شراء','تم التوريد'],apKind:['عينة','مخطط','مادة'],apRes:['قيد المراجعة','لم يُقدَّم','A معتمد','B معتمد بملاحظات','C مرفوض']};
 const cats=()=>Object.keys(D.config?.budget||{'التشطيبات (مقاول الباطن)':0,'الكهرباء':0,'الميكانيكا':0,'مصاريف عامة وإشراف':0});
 const FORMS={
  changes:{t:'أمر تغييري',f:[['no','رقم الأمر','text'],['title','الوصف','text',1],['kind','النوع','sel',OPTS.chKind],['value','القيمة قبل الضريبة (ريال)','num',1],['days','أثره على المدة (يوم)','num'],['date','التاريخ','date'],['status','الحالة','sel',OPTS.chStatus],['note','ملاحظات','area']]},
@@ -174,7 +181,7 @@ const FORMS={
  contracts:{t:'عقد',f:[['party','اسم المورد / المقاول','text',1],['type','النوع','sel',OPTS.ctType],['scope','نطاق العقد','area',1],['cat','بند الميزانية','sel',cats],['value','قيمة العقد قبل الضريبة (ريال)','num',1],['advance','نسبة الدفعة المقدمة %','num'],['retention','نسبة المحتجز %','num'],['signDate','تاريخ التوقيع','date'],['startDate','تاريخ البدء','date'],['endDate','تاريخ الانتهاء','date'],['status','الحالة','sel',OPTS.ctStatus],['contact','جوال / مسؤول التواصل','text'],['note','ملاحظات','area']]},
  daily:{t:'يومية',f:[['date','التاريخ','date',1],['workers','عدد العمالة','num'],['done','الأعمال المنفذة','area',1],['issues','معوقات وملاحظات','area']]},
  purchases:{t:'طلب شراء',f:[['item','الصنف','text',1],['supplier','المورد','text'],['needBy','مطلوب في الموقع قبل','date'],['poDate','تاريخ أمر الشراء','date'],['amount','القيمة قبل الضريبة (ريال)','num'],['status','الحالة','sel',OPTS.purStatus],['delivered','تاريخ التوريد الفعلي','date'],['note','ملاحظات','area']]},
- approvals:{t:'طلب اعتماد',f:[['kind','النوع','sel',OPTS.apKind],['title','العنوان','text',1],['submitted','تاريخ التقديم','date',1],['result','الرد','sel',OPTS.apRes],['replyDate','تاريخ الرد','date'],['note','ملاحظات','area']]},
+ approvals:{t:'طلب اعتماد',f:[['kind','النوع','sel',OPTS.apKind],['code','الرقم'],['title','العنوان','text',1],['section','القسم / بنود جدول الكميات'],['rev','الإصدار'],['submitted','تاريخ التقديم','date'],['result','الرد','sel',OPTS.apRes],['replyDate','تاريخ الرد','date'],['note','ملاحظات','area']]},
  milestones:{t:'دفعة',f:[['status','الحالة','sel',OPTS.msStatus],['claimDate','تاريخ تقديم المستخلص','date'],['paidDate','تاريخ الصرف','date'],['paid','المبلغ المصروف (ريال)','num'],['note','ملاحظات','area']]},
  activities:{t:'نشاط',f:[['prog','نسبة الإنجاز %','num'],['aStart','البداية الفعلية','date'],['aEnd','النهاية الفعلية','date'],['note','ملاحظات','area']]}
 };
@@ -202,87 +209,97 @@ function calc(){
 /* ---------- views ---------- */
 function home(){
  const k=calc();const left=daysBetween(TODAY,k.end);
- $('#today').textContent=`اليوم ${dmy(TODAY)} · ${left>=0?`باقي ${left} يوماً على نهاية المدة`:`تجاوزنا نهاية المدة بـ ${-left} يوماً`}`;
+ $('#today').textContent=`اليوم ${dmy(TODAY)} · ${left>=0?`يتبقى ${left} يوماً على نهاية المدة`:`تجاوز المشروع نهاية المدة بـ ${-left} يوماً`}`;
  const gap=k.actual-k.planned;
- $('#headline').textContent=D.activities.length?(gap<-3?`التنفيذ متأخر ${Math.abs(gap).toFixed(0)}% عن المخطط`:gap>3?`التنفيذ متقدم ${gap.toFixed(0)}% عن المخطط`:'التنفيذ ماشي حسب المخطط'):'ملخص المشروع اليوم';
+ $('#headline').textContent=D.activities.length?(gap<-3?`التنفيذ متأخر ${Math.abs(gap).toFixed(0)}% عن المخطط`:gap>3?`التنفيذ متقدم ${gap.toFixed(0)}% عن المخطط`:'التنفيذ يسير وفق المخطط'):'ملخص المشروع اليوم';
  const card=(lbl,val,sub,pct,cls,mark)=>`<div class="k"><span class="lbl">${lbl}</span><b>${val}</b><small>${sub}</small>${pct!=null?`<div class="bar"><i class="${cls||''}" style="width:${Math.max(0,Math.min(100,pct))}%"></i>${mark!=null?`<em style="right:${Math.max(0,Math.min(100,mark))}%"></em>`:''}</div>`:''}</div>`;
  $('#kpis').innerHTML=[
   card('المقبوض من المالك',N(money(k.received)),`من ${N(money(k.contract))} شامل الضريبة`,k.received/k.contract*100,'g'),
   card('المصروف الفعلي',N(money(k.spent)),`من ميزانية ${N(money(k.bTot))} قبل الضريبة`,k.bTot?k.spent/k.bTot*100:0,k.spent>k.bTot?'r':''),
-  card('صافي الكاش',N(money(k.cash)),'المقبوض بدون الضريبة ناقص المدفوع فعلاً',null),
+  card('صافي النقد',N(money(k.cash)),'المقبوض دون الضريبة مطروحاً منه المدفوع فعلاً',null),
   card('الربح المتوقع',N(money(k.profit)),`${k.revenue?(k.profit/k.revenue*100).toFixed(1):0}% من الإيراد · يشمل الأوامر المعتمدة ${N(money(k.chApproved))}`,null),
   card('نسبة الإنجاز',`${N(k.actual.toFixed(1)+'%')}`,`المخطط حتى اليوم ${N(k.planned.toFixed(1)+'%')} (الخط الأسود)`,k.actual,gap<-3?'r':'g',k.planned)
  ].join('');
  const A=[];
- if(k.cash<0)A.push(`صافي الكاش بالسالب (${N(money(k.cash))}): راجع موعد الدفعة القادمة.`);
- for(const a of k.late.slice(0,6))A.push(`النشاط ${esc(a.code)} «${esc(a.name)}» كان المفروض يخلص ${N(dmy(a.end))} ونسبته ${N((+a.prog||0)+'%')}.`);
+ if(k.cash<0)A.push(`صافي النقد سالب (${N(money(k.cash))}): راجع موعد الدفعة القادمة.`);
+ for(const a of k.late.slice(0,6))A.push(`كان من المقرر إنهاء النشاط ${esc(a.code)} «${esc(a.name)}» بتاريخ ${N(dmy(a.end))}، ونسبة إنجازه ${N((+a.prog||0)+'%')}.`);
  if(k.late.length>6)A.push(`و${k.late.length-6} أنشطة متأخرة أخرى في تبويب التنفيذ.`);
- for(const p of D.purchases)if(p.status!=='تم التوريد'&&p.needBy&&daysBetween(TODAY,p.needBy)<=7&&p.status!=='أمر شراء')A.push(`«${esc(p.item)}» مطلوب في الموقع ${N(dmy(p.needBy))} ولسه ${esc(p.status)}.`);
- for(const p of D.approvals)if((p.result||'قيد المراجعة')==='قيد المراجعة'&&p.submitted&&addWork(p.submitted,3)<TODAY)A.push(`طلب الاعتماد «${esc(p.title)}» عدّى مهلة الرد (${N(dmy(addWork(p.submitted,3)))}): ابعت تنبيه كتابي، وبعد 3 أيام عمل يُعتبر معتمداً.`);
- for(const c of D.contracts){if(c.status==='ملغي')continue;const t=partyTotals(c.party);if(+c.value&&t.paid+t.due>+c.value)A.push(`المدفوع والمستحق لـ «${esc(c.party)}» عدّوا قيمة عقده (${N(money(c.value))}).`);if(c.endDate&&c.endDate<TODAY&&!['منتهي'].includes(c.status))A.push(`عقد «${esc(c.party)}» كان المفروض يخلص ${N(dmy(c.endDate))}.`)}
- for(const m of D.milestones)if(m.status==='قُدّم المستخلص'&&m.claimDate&&addWork(m.claimDate,5)<TODAY)A.push(`${esc(m.name)}: المستخلص اتقدّم ${N(dmy(m.claimDate))} وعدّت 5 أيام عمل من غير صرف. بعد 7 أيام من الاستحقاق من حقك توقف الشغل (المادة 16).`);
- $('#alerts').innerHTML=A.length?A.map(x=>`<li>${x}</li>`).join(''):'<li class="ok">مفيش تنبيهات النهارده.</li>';
+ for(const p of D.purchases)if(p.status!=='تم التوريد'&&p.needBy&&daysBetween(TODAY,p.needBy)<=7&&p.status!=='أمر شراء')A.push(`«${esc(p.item)}» مطلوب في الموقع بتاريخ ${N(dmy(p.needBy))}، وحالته حتى الآن: ${esc(p.status)}.`);
+ for(const p of D.approvals)if((p.result||'قيد المراجعة')==='قيد المراجعة'&&p.submitted&&addWork(p.submitted,3)<TODAY)A.push(`تجاوز طلب الاعتماد «${esc(p.title)}» مهلة الرد (${N(dmy(addWork(p.submitted,3)))}): أرسل تنبيهاً كتابياً، وتُضاف مدة التأخير إلى البرنامج الزمني للمشروع (المادة 9).`);
+ for(const c of D.contracts){if(c.status==='ملغي')continue;const t=partyTotals(c.party);if(+c.value&&t.paid+t.due>+c.value)A.push(`تجاوز المدفوع والمستحق لـ «${esc(c.party)}» قيمة عقده (${N(money(c.value))}).`);if(c.endDate&&c.endDate<TODAY&&!['منتهي'].includes(c.status))A.push(`كان من المقرر انتهاء عقد «${esc(c.party)}» بتاريخ ${N(dmy(c.endDate))}.`)}
+ for(const m of D.milestones)if(m.status==='قُدّم المستخلص'&&m.claimDate&&addWork(m.claimDate,5)<TODAY)A.push(`${esc(m.name)}: قُدّم المستخلص بتاريخ ${N(dmy(m.claimDate))} ومضت 5 أيام عمل دون صرف، ويحق بعد 7 أيام من الاستحقاق إيقاف الأعمال (المادة 16).`);
+ $('#alerts').innerHTML=A.length?A.map(x=>`<li>${x}</li>`).join(''):'<li class="ok">لا توجد تنبيهات اليوم.</li>';
  const n=[...D.milestones].sort((a,b)=>a.no-b.no).find(m=>m.status!=='مدفوع');
  $('#nextpay').innerHTML=n?`<div class="k"><span class="lbl">${esc(n.name)} · ${N(n.pct+'%')}</span><b>${N(money(n.amount))}</b><small>${esc(n.cond)}</small><p class="note">الحالة: <span class="pill y">${esc(n.status||'لم يُستحق')}</span></p></div>`:'<div class="empty">كل الدفعات اتصرفت.</div>';
 }
 const act=(c,id)=>canWrite?`<button class="ic" title="تعديل" aria-label="تعديل" data-ed="${c}" data-id="${esc(id)}">✎</button>${['milestones','activities'].includes(c)?'':` <button class="ic" title="حذف" aria-label="حذف" data-del="${c}" data-id="${esc(id)}">×</button>`}`:'';
-const pillFor=s=>{const g=['مدفوع','معتمد','تم التوريد','A معتمد','B معتمد بملاحظات','موقّع','جاري التنفيذ','منتهي'],r=['مرفوض','C مرفوض','ملغي'];return `<span class="pill ${g.includes(s)?'g':r.includes(s)?'r':'y'}">${esc(s||'—')}</span>`};
+const pillFor=s=>{const g=['مدفوع','معتمد','تم التوريد','A معتمد','B معتمد بملاحظات','موقّع','جاري التنفيذ','منتهي'],r=['مرفوض','C مرفوض','ملغي'],z=['لم يُقدَّم','لم يُستحق','مخطط','مسودة'];return `<span class="pill ${g.includes(s)?'g':r.includes(s)?'r':z.includes(s)?'':'y'}">${esc(s||'—')}</span>`};
 function table(id,head,rows,foot,emptyMsg){const el=$(id);
  el.innerHTML=`<thead><tr>${head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}"><div class="empty">${emptyMsg}</div></td></tr>`}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:''}`}
 function income(){
  const ms=[...D.milestones].sort((a,b)=>a.no-b.no);
  table('#t-ms',[['الدفعة'],['النسبة','n'],['المبلغ','n'],['شرط الاستحقاق'],['الحالة'],['تقديم المستخلص'],['الصرف'],['المصروف','n'],['']],
   ms.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${N(m.pct+'%')}</td><td class="n">${N(money(m.amount))}</td><td>${esc(m.cond)}</td><td>${pillFor(m.status||'لم يُستحق')}</td><td>${N(dmy(m.claimDate))}</td><td>${N(dmy(m.paidDate))}</td><td class="n">${N(money(m.paid))}</td><td>${act('milestones',m._id)}</td></tr>`),
-  `<td>الإجمالي</td><td class="n">${N('100%')}</td><td class="n">${N(money(ms.reduce((s,m)=>s+(+m.amount||0),0)))}</td><td></td><td></td><td></td><td></td><td class="n">${N(money(ms.reduce((s,m)=>s+(+m.paid||0),0)))}</td><td></td>`,'الدفعات لسه متحمّلتش.');
+  `<td>الإجمالي</td><td class="n">${N('100%')}</td><td class="n">${N(money(ms.reduce((s,m)=>s+(+m.amount||0),0)))}</td><td></td><td></td><td></td><td></td><td class="n">${N(money(ms.reduce((s,m)=>s+(+m.paid||0),0)))}</td><td></td>`,'لم تُحمَّل الدفعات بعد.');
  const ch=[...D.changes].sort((a,b)=>String(a.date||'').localeCompare(b.date||''));
  table('#t-changes',[['رقم'],['الوصف'],['النوع'],['القيمة','n'],['المدة','n'],['التاريخ'],['الحالة'],['']],
   ch.map(c=>`<tr><td>${esc(c.no)}</td><td>${esc(c.title)}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</td><td>${esc(c.kind)}</td><td class="n">${N(money(c.value))}</td><td class="n">${N((+c.days||0)+' يوم')}</td><td>${N(dmy(c.date))}</td><td>${pillFor(c.status)}</td><td>${act('changes',c._id)}</td></tr>`),
-  ch.length?`<td></td><td>صافي المعتمد</td><td></td><td class="n">${N(money(calc().chApproved))}</td><td class="n">${N(ch.filter(c=>c.status==='معتمد').reduce((s,c)=>s+(+c.days||0),0)+' يوم')}</td><td></td><td></td><td></td>`:'','مفيش أوامر تغييرية. أي إضافة لازم تتعتمد مالياً وفنياً قبل التنفيذ (المادة 4).');
+  ch.length?`<td></td><td>صافي المعتمد</td><td></td><td class="n">${N(money(calc().chApproved))}</td><td class="n">${N(ch.filter(c=>c.status==='معتمد').reduce((s,c)=>s+(+c.days||0),0)+' يوم')}</td><td></td><td></td><td></td>`:'','لا توجد أوامر تغييرية. يجب اعتماد أي إضافة مالياً وفنياً قبل التنفيذ (المادة 4).');
 }
 function costs(){
  const k=calc();const keys=[...new Set([...Object.keys(k.budget),...Object.keys(k.byCat)])];
  const com={};for(const c of D.contracts)if(c.status!=='ملغي')com[c.cat]=(com[c.cat]||0)+(+c.value||0);
  table('#t-budget',[['البند'],['الميزانية','n'],['متعاقد عليه','n'],['المصروف','n'],['المتبقي','n'],['الاستهلاك']],
   keys.map(c=>{const b=+k.budget[c]||0,s=k.byCat[c]||0,p=b?s/b*100:(s?100:0);return `<tr><td>${esc(c)}</td><td class="n">${N(money(b))}</td><td class="n">${N(money(com[c]||0))}${(com[c]||0)>b&&b?' <span class="pill r">فوق الميزانية</span>':''}</td><td class="n">${N(money(s))}</td><td class="n">${N(money(b-s))}</td><td><div class="bar" style="margin:6px 0;min-width:120px"><i class="${p>100?'r':''}" style="width:${Math.min(100,p)}%"></i></div><span class="note">${N(p.toFixed(0)+'%')}</span></td></tr>`}),
-  `<td>الإجمالي</td><td class="n">${N(money(k.bTot))}</td><td class="n">${N(money(Object.values(com).reduce((a,b)=>a+b,0)))}</td><td class="n">${N(money(k.spent))}</td><td class="n">${N(money(k.bTot-k.spent))}</td><td></td>`,'الميزانية لسه متحمّلتش.');
+  `<td>الإجمالي</td><td class="n">${N(money(k.bTot))}</td><td class="n">${N(money(Object.values(com).reduce((a,b)=>a+b,0)))}</td><td class="n">${N(money(k.spent))}</td><td class="n">${N(money(k.bTot-k.spent))}</td><td></td>`,'لم تُحمَّل الميزانية بعد.');
  const cs=[...D.costs].sort((a,b)=>String(b.date||'').localeCompare(a.date||''));
  table('#t-costs',[['التاريخ'],['البند'],['المورد / المقاول'],['الوصف'],['المبلغ','n'],['الحالة'],['المرجع'],['']],
   cs.map(c=>`<tr><td>${N(dmy(c.date))}</td><td>${esc(c.cat)}</td><td>${esc(c.party)}</td><td>${esc(c.desc)}</td><td class="n">${N(money(c.amount))}</td><td>${pillFor(c.status)}</td><td>${esc(c.ref)}</td><td>${act('costs',c._id)}</td></tr>`),
-  cs.length?`<td></td><td></td><td></td><td>الإجمالي</td><td class="n">${N(money(k.spent))}</td><td colspan="3" class="note">المدفوع ${N(money(k.paidOut))}</td>`:'','مفيش مصروفات مسجلة. ابدأ بأول فاتورة أو دفعة لمقاول الباطن.');
+  cs.length?`<td></td><td></td><td></td><td>الإجمالي</td><td class="n">${N(money(k.spent))}</td><td colspan="3" class="note">المدفوع ${N(money(k.paidOut))}</td>`:'','لا توجد مصروفات مسجلة. ابدأ بتسجيل أول فاتورة أو دفعة لمقاول الباطن.');
 }
 function works(){
- const k=calc();$('#worksub').innerHTML=`الإنجاز الفعلي ${N(k.actual.toFixed(1)+'%')} مقابل المخطط ${N(k.planned.toFixed(1)+'%')} حتى اليوم، والنسبة موزونة بمدة كل نشاط. اكتب النسبة في الخانة وهتتحفظ لوحدها.`;
+ const k=calc();$('#worksub').innerHTML=`الإنجاز الفعلي ${N(k.actual.toFixed(1)+'%')} مقابل المخطط ${N(k.planned.toFixed(1)+'%')} حتى اليوم، والنسبة موزونة بمدة كل نشاط. أدخل النسبة في الخانة وستُحفظ تلقائياً.`;
  const zones=[...new Set(D.activities.map(a=>a.zone))];const rows=[];
  for(const z of zones){rows.push(`<tr class="zone"><td colspan="7">${esc(z)}</td></tr>`);
   for(const a of D.activities.filter(x=>x.zone===z).sort((x,y)=>(x.ord||0)-(y.ord||0))){const p=+a.prog||0;
-   const st=p>=100?'<span class="pill g">خلص</span>':a.end<TODAY?'<span class="pill r">متأخر</span>':a.start<=TODAY?'<span class="pill y">جاري</span>':'<span class="pill">لم يبدأ</span>';
+   const st=p>=100?'<span class="pill g">مكتمل</span>':a.end<TODAY?'<span class="pill r">متأخر</span>':a.start<=TODAY?'<span class="pill y">قيد التنفيذ</span>':'<span class="pill">لم يبدأ</span>';
    rows.push(`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td>${N(dmy(a.start))}</td><td>${N(dmy(a.end))}</td><td>${st}</td><td><input class="prog" type="number" min="0" max="100" step="5" inputmode="numeric" aria-label="نسبة إنجاز ${esc(a.code)}" data-prog="${esc(a._id)}" value="${p}" ${canWrite?'':'disabled'}></td><td>${act('activities',a._id)}</td></tr>`)}}
- table('#t-acts',[['الكود'],['النشاط'],['البداية'],['النهاية'],['الحالة'],['الإنجاز %'],['']],rows,'','البرنامج الزمني لسه متحمّلش.');
+ table('#t-acts',[['الكود'],['النشاط'],['البداية'],['النهاية'],['الحالة'],['الإنجاز %'],['']],rows,'','لم يُحمَّل البرنامج الزمني بعد.');
  const dl=[...D.daily].sort((a,b)=>String(b.date||'').localeCompare(a.date||''));
  table('#t-daily',[['التاريخ'],['العمالة','n'],['الأعمال المنفذة'],['معوقات وملاحظات'],['']],
-  dl.map(d=>`<tr><td>${N(dmy(d.date))}</td><td class="n">${N(d.workers||'')}</td><td>${esc(d.done)}</td><td>${esc(d.issues)}</td><td>${act('daily',d._id)}</td></tr>`),'','مفيش يوميات. سجّل شغل النهارده في سطرين.');
+  dl.map(d=>`<tr><td>${N(dmy(d.date))}</td><td class="n">${N(d.workers||'')}</td><td>${esc(d.done)}</td><td>${esc(d.issues)}</td><td>${act('daily',d._id)}</td></tr>`),'','لا توجد يوميات. سجّل أعمال اليوم في سطرين.');
 }
 function supply(){
  const ps=[...D.purchases].sort((a,b)=>String(a.needBy||'9').localeCompare(b.needBy||'9'));
  table('#t-purchases',[['الصنف'],['المورد'],['مطلوب قبل'],['أمر الشراء'],['القيمة','n'],['الحالة'],['التوريد'],['']],
   ps.map(p=>{const due=p.status!=='تم التوريد'&&p.needBy&&p.needBy<TODAY;return `<tr><td>${esc(p.item)}${p.note?`<div class="note">${esc(p.note)}</div>`:''}</td><td>${esc(p.supplier)}</td><td>${N(dmy(p.needBy))}${due?' <span class="pill r">متأخر</span>':''}</td><td>${N(dmy(p.poDate))}</td><td class="n">${p.amount?N(money(p.amount)):''}</td><td>${pillFor(p.status||'مخطط')}</td><td>${N(dmy(p.delivered))}</td><td>${act('purchases',p._id)}</td></tr>`}),
-  ps.length?`<td colspan="4">إجمالي أوامر الشراء</td><td class="n">${N(money(ps.reduce((s,p)=>s+(+p.amount||0),0)))}</td><td colspan="3"></td>`:'','مفيش طلبات شراء.');
- const ap=[...D.approvals].sort((a,b)=>String(b.submitted||'').localeCompare(a.submitted||''));
- table('#t-approvals',[['النوع'],['العنوان'],['التقديم'],['آخر موعد للرد'],['الرد'],['تاريخ الرد'],['']],
-  ap.map(p=>{const due=p.submitted?addWork(p.submitted,3):'';const open=(p.result||'قيد المراجعة')==='قيد المراجعة';return `<tr><td>${esc(p.kind)}</td><td>${esc(p.title)}${p.note?`<div class="note">${esc(p.note)}</div>`:''}</td><td>${N(dmy(p.submitted))}</td><td>${N(dmy(due))}${open&&due&&due<TODAY?' <span class="pill r">عدّى</span>':''}</td><td>${pillFor(p.result||'قيد المراجعة')}</td><td>${N(dmy(p.replyDate))}</td><td>${act('approvals',p._id)}</td></tr>`}),'','مفيش طلبات اعتماد. سجّل كل عينة أو مخطط تقدّمه عشان المهلة تتحسب.');
+  ps.length?`<td colspan="4">إجمالي أوامر الشراء</td><td class="n">${N(money(ps.reduce((s,p)=>s+(+p.amount||0),0)))}</td><td colspan="3"></td>`:'','لا توجد طلبات شراء.');
+}
+function approvals(){
+ const A=D.approvals.map(p=>{const r=p.result||(p.submitted?'قيد المراجعة':'لم يُقدَّم');const due=p.submitted?addWork(p.submitted,3):'';return {...p,r,due,late:r==='قيد المراجعة'&&due&&due<TODAY}});
+ const c=f=>A.filter(f).length,ok=c(p=>p.r.startsWith('A ')||p.r.startsWith('B ')||p.r==='معتمد');
+ $('#apkpis').innerHTML=card('إجمالي طلبات الاعتماد',N(A.length),`${N(c(p=>p.kind==='مخطط'))} مخطط · ${N(c(p=>p.kind!=='مخطط'))} عينة ومادة`,null)+
+  card('المعتمد',N(ok),`منها ${N(c(p=>p.r.startsWith('B ')))} معتمد بملاحظات`,A.length?ok/A.length*100:0,'g')+
+  card('قيد المراجعة',N(c(p=>p.r==='قيد المراجعة')),c(p=>p.late)?`${N(c(p=>p.late))} تجاوز مهلة الرد`:'لا يوجد تجاوز لمهلة الرد',null)+
+  card('لم يُقدَّم بعد',N(c(p=>p.r==='لم يُقدَّم')),`المرفوض ${N(c(p=>p.r.startsWith('C ')||p.r==='مرفوض'))}`,null);
+ const key=p=>String(p.code||p.title||'');
+ const row=p=>`<tr><td>${esc(p.code||'')}</td><td>${esc(p.title)}${p.note?`<div class="note">${esc(p.note)}</div>`:''}</td><td>${esc(p.section||'')}</td><td>${esc(p.rev||'')}</td><td>${N(dmy(p.submitted))}</td><td>${N(dmy(p.due))}${p.late?' <span class="pill r">تجاوز المهلة</span>':''}</td><td>${pillFor(p.r)}</td><td>${N(dmy(p.replyDate))}</td><td>${act('approvals',p._id)}</td></tr>`;
+ const H=[['الرقم'],['العنوان'],['القسم / البنود'],['الإصدار'],['التقديم'],['آخر موعد للرد'],['الرد'],['تاريخ الرد'],['']];
+ table('#t-ap-drw',H,A.filter(p=>p.kind==='مخطط').sort((a,b)=>(a.ord||0)-(b.ord||0)||key(a).localeCompare(key(b))).map(row),'','لا توجد مخططات مسجلة.');
+ table('#t-ap-smp',H,A.filter(p=>p.kind!=='مخطط').sort((a,b)=>key(a).localeCompare(key(b))).map(row),'','لا توجد عينات مسجلة.');
 }
 function partyTotals(p){const r={paid:0,due:0};for(const c of D.costs)if((c.party||'').trim()===(p||'').trim()){if(c.status==='مدفوع')r.paid+=+c.amount||0;else r.due+=+c.amount||0}return r}
 function contracts(){
  const cs=[...D.contracts].sort((a,b)=>String(a.party||'').localeCompare(b.party||'','ar'));
  const live=cs.filter(c=>c.status!=='ملغي');
  const tv=live.reduce((s,c)=>s+(+c.value||0),0);let tp=0,td=0;for(const c of live){const t=partyTotals(c.party);tp+=t.paid;td+=t.due}
- $('#ckpis').innerHTML=`<div class="k"><span class="lbl">قيمة العقود</span><b>${N(money(tv))}</b><small>${N(live.length)} عقد غير ملغي</small></div><div class="k"><span class="lbl">المدفوع لهم</span><b>${N(money(tp))}</b><small>والمستحق لسه ${N(money(td))}</small><div class="bar"><i class="g" style="width:${tv?Math.min(100,tp/tv*100):0}%"></i></div></div><div class="k"><span class="lbl">المتبقي على العقود</span><b>${N(money(tv-tp-td))}</b><small>القيمة ناقص المدفوع والمستحق</small></div>`;
+ $('#ckpis').innerHTML=`<div class="k"><span class="lbl">قيمة العقود</span><b>${N(money(tv))}</b><small>${N(live.length)} عقد غير ملغي</small></div><div class="k"><span class="lbl">المدفوع لهم</span><b>${N(money(tp))}</b><small>والمستحق المتبقي ${N(money(td))}</small><div class="bar"><i class="g" style="width:${tv?Math.min(100,tp/tv*100):0}%"></i></div></div><div class="k"><span class="lbl">المتبقي على العقود</span><b>${N(money(tv-tp-td))}</b><small>القيمة مطروحاً منها المدفوع والمستحق</small></div>`;
  table('#t-contracts',[['الطرف'],['النوع'],['النطاق'],['البند'],['القيمة','n'],['المدفوع','n'],['المستحق','n'],['المتبقي','n'],['المدة'],['الحالة'],['']],
   cs.map(c=>{const t=partyTotals(c.party),v=+c.value||0,over=t.paid+t.due>v&&v>0,late=c.endDate&&c.endDate<TODAY&&!['منتهي','ملغي'].includes(c.status);
    return `<tr><td><b>${esc(c.party)}</b>${c.contact?`<div class="note">${esc(c.contact)}</div>`:''}</td><td>${esc(c.type)}</td><td>${esc(c.scope)}${c.advance||c.retention?`<div class="note">مقدم ${N((+c.advance||0)+'%')} · محتجز ${N((+c.retention||0)+'%')}</div>`:''}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</td><td>${esc(c.cat)}</td><td class="n">${N(money(v))}</td><td class="n">${N(money(t.paid))}</td><td class="n">${N(money(t.due))}</td><td class="n">${N(money(v-t.paid-t.due))}${over?' <span class="pill r">تجاوز</span>':''}</td><td>${N(dmy(c.startDate))}${c.endDate?' ← '+N(dmy(c.endDate)):''}${late?' <span class="pill r">متأخر</span>':''}</td><td>${pillFor(c.status)}</td><td>${act('contracts',c._id)}</td></tr>`}),
-  cs.length?`<td>الإجمالي</td><td></td><td></td><td></td><td class="n">${N(money(tv))}</td><td class="n">${N(money(tp))}</td><td class="n">${N(money(td))}</td><td class="n">${N(money(tv-tp-td))}</td><td colspan="3"></td>`:'','مفيش عقود. سجّل عقد مقاول التشطيبات وموردين التكييف والمصعد الأول.');
+  cs.length?`<td>الإجمالي</td><td></td><td></td><td></td><td class="n">${N(money(tv))}</td><td class="n">${N(money(tp))}</td><td class="n">${N(money(td))}</td><td class="n">${N(money(tv-tp-td))}</td><td colspan="3"></td>`:'','لا توجد عقود. ابدأ بتسجيل عقد مقاول التشطيبات وعقود موردي التكييف والمصعد.');
 }
-const VIEWS={home,income,costs,contracts,works,supply};
+const VIEWS={home,income,costs,contracts,works,supply,approvals};
 function render(){const t=(location.hash||'#home').slice(1);const v=VIEWS[t]?t:'home';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
@@ -302,11 +319,11 @@ $('#fcancel').addEventListener('click',closeForm);
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 $('#form').addEventListener('submit',async e=>{e.preventDefault();if(!edit||!db)return;const F=FORMS[edit.coll];const o={};
- for(const [k,l,ty,req] of F.f){let v=$('#f-'+k).value.trim();if(req===1&&!v){$('#ferr').textContent=`اكتب ${l}.`;return}o[k]=ty==='num'?(v===''?null:+v):v}
+ for(const [k,l,ty,req] of F.f){let v=$('#f-'+k).value.trim();if(req===1&&!v){$('#ferr').textContent=`أدخل ${l}.`;return}o[k]=ty==='num'?(v===''?null:+v):v}
  if(edit.coll==='activities'&&o.prog!=null)o.prog=Math.max(0,Math.min(100,o.prog));
  $('#fsave').disabled=true;
  try{if(edit.id)await db.doc(`${edit.coll}/${edit.id}`).update(o);else{o.created=new Date().toISOString();await db.collection(edit.coll).add(o)}closeForm()}
- catch(err){$('#ferr').textContent=err?.code==='quota_exceeded'?'المساحة امتلأت: امسح سجلات قديمة.':'مقدرتش أحفظ. جرّب تاني.'}
+ catch(err){$('#ferr').textContent=err?.code==='quota_exceeded'?'امتلأت المساحة: احذف سجلات قديمة.':'تعذّر الحفظ. حاول مرة أخرى.'}
  finally{$('#fsave').disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.add)openForm(b.dataset.add);
@@ -352,9 +369,9 @@ function makeDb(sb){
  $('#who').hidden=false;$('#who').innerHTML=`${esc(me.name||email)} · ${R[me.role]}<button id="logout">خروج</button>`;
  $('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
  db=makeDb(sb);
- let pending=9;const timer=setTimeout(()=>{$('#st').textContent='البيانات بتتأخر في الوصول، ممكن تكون مش محدّثة.'},10000);
+ let pending=9;const timer=setTimeout(()=>{$('#st').textContent='تأخر وصول البيانات، وقد لا تكون محدّثة.'},10000);
  const done=snap=>{if(pending>0){pending--;if(!pending){clearTimeout(timer)}}$('#st').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
- const err=e=>{clearTimeout(timer);$('#st').textContent='حصلت مشكلة في تحميل البيانات.'};
+ const err=e=>{clearTimeout(timer);$('#st').textContent='حدثت مشكلة أثناء تحميل البيانات.'};
  db.doc('config/project').onSnapshot(s=>{D.config=s.exists?s.data():null;done(s);render()},err);
  for(const c of ['milestones','changes','costs','contracts','activities','daily','purchases','approvals'])
   db.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({...d.data(),_id:d.id}));done(s);render()},err);
