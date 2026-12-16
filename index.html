@@ -262,7 +262,7 @@ function works(){
  const zones=[...new Set(D.activities.map(a=>a.zone))];const rows=[];
  for(const z of zones){rows.push(`<tr class="zone"><td colspan="7">${esc(z)}</td></tr>`);
   for(const a of D.activities.filter(x=>x.zone===z).sort((x,y)=>(x.ord||0)-(y.ord||0))){const p=+a.prog||0;
-   const st=p>=100?'<span class="pill g">مكتمل</span>':a.end<TODAY?'<span class="pill r">متأخر</span>':a.start<=TODAY?'<span class="pill y">قيد التنفيذ</span>':'<span class="pill">لم يبدأ</span>';
+   const st=p>=100?'<span class="pill g">مكتمل</span>':a.end<TODAY?'<span class="pill r">متأخر</span>':(a.aStart&&a.aStart<=TODAY)||a.start<=TODAY?'<span class="pill y">قيد التنفيذ</span>':'<span class="pill">لم يبدأ</span>';
    rows.push(`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td>${N(dmy(a.start))}</td><td>${N(dmy(a.end))}</td><td>${st}</td><td><input class="prog" type="number" min="0" max="100" step="5" inputmode="numeric" aria-label="نسبة إنجاز ${esc(a.code)}" data-prog="${esc(a._id)}" value="${p}" ${canWrite?'':'disabled'}></td><td>${act('activities',a._id)}</td></tr>`)}}
  table('#t-acts',[['الكود'],['النشاط'],['البداية'],['النهاية'],['الحالة'],['الإنجاز %'],['']],rows,'','لم يُحمَّل البرنامج الزمني بعد.');
  const dl=[...D.daily].sort((a,b)=>String(b.date||'').localeCompare(a.date||''));
