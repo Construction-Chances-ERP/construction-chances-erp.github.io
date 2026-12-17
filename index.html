@@ -199,12 +199,13 @@ function calc(){
  const contract=+C.contract||2760000,exVat=+C.exVat||2400000;
  const chApproved=D.changes.filter(c=>c.status==='معتمد').reduce((s,c)=>s+(c.kind==='حذف'?-1:1)*(+c.value||0),0);
  const sum=f=>D.costs.filter(f).reduce((s,c)=>s+(+c.amount||0),0);
- const spent=sum(c=>c.status==='مدفوع');
- const due=sum(c=>c.status==='مستحق');
+ const inCust=c=>c.status==='مدفوع'&&c.fromCustody;
  const custodyIn=sum(c=>c.status==='عهدة');
- const custodyUsed=sum(c=>c.status==='مدفوع'&&c.fromCustody);
- const paidOut=spent-custodyUsed+custodyIn;
- const byCat={},dueByCat={};for(const c of D.costs){if(c.status==='مدفوع')byCat[c.cat]=(byCat[c.cat]||0)+(+c.amount||0);else if(c.status==='مستحق')dueByCat[c.cat]=(dueByCat[c.cat]||0)+(+c.amount||0)}
+ const custodyUsed=sum(inCust);
+ const spent=sum(c=>c.status==='مدفوع'&&!c.fromCustody)+custodyIn;
+ const due=sum(c=>c.status==='مستحق');
+ const paidOut=spent;
+ const byCat={},dueByCat={};for(const c of D.costs){if((c.status==='مدفوع'&&!c.fromCustody)||c.status==='عهدة')byCat[c.cat]=(byCat[c.cat]||0)+(+c.amount||0);else if(c.status==='مستحق')dueByCat[c.cat]=(dueByCat[c.cat]||0)+(+c.amount||0)}
  const bTot=Object.values(budget).reduce((s,v)=>s+(+v||0),0);
  const forecast=Object.keys({...budget,...byCat,...dueByCat}).reduce((s,k)=>s+Math.max(+budget[k]||0,(byCat[k]||0)+(dueByCat[k]||0)),0);
  const revenue=exVat+chApproved;
@@ -264,11 +265,11 @@ function costs(){
  table('#t-budget',[['البند'],['الميزانية','n'],['متعاقد عليه','n'],['المدفوع فعلاً','n'],['مستحق لم يُدفع','n'],['المتبقي','n'],['الاستهلاك']],
   keys.map(c=>{const b=+k.budget[c]||0,s=k.byCat[c]||0,p=b?s/b*100:(s?100:0);return `<tr><td>${esc(c)}</td><td class="n">${N(money(b))}</td><td class="n">${N(money(com[c]||0))}${(com[c]||0)>b&&b?' <span class="pill r">فوق الميزانية</span>':''}</td><td class="n">${N(money(s))}</td><td class="n">${N(money(k.dueByCat[c]||0))}</td><td class="n">${N(money(b-s))}</td><td><div class="bar" style="margin:6px 0;min-width:120px"><i class="${p>100?'r':''}" style="width:${Math.min(100,p)}%"></i></div><span class="note">${N(p.toFixed(0)+'%')}</span></td></tr>`}),
   `<td>الإجمالي</td><td class="n">${N(money(k.bTot))}</td><td class="n">${N(money(Object.values(com).reduce((a,b)=>a+b,0)))}</td><td class="n">${N(money(k.spent))}</td><td class="n">${N(money(k.due))}</td><td class="n">${N(money(k.bTot-k.spent))}</td><td></td>`,'لم تُحمَّل الميزانية بعد.');
- $('#custody').innerHTML=k.custodyIn?`العهدة: المستلم ${N(money(k.custodyIn))} · المصروف منها ${N(money(k.custodyUsed))} · الرصيد ${N(money(k.custodyIn-k.custodyUsed))} — العهدة لا تُحتسب مصروفاً، ويُسجَّل كل ما يُشترى منها مصروفاً مدفوعاً «من العهدة».`:'';
+ $('#custody').innerHTML=k.custodyIn?`<b>العهدة:</b> المستلم ${N(money(k.custodyIn))} (محتسب بالكامل ضمن المصروف) · المصروف منها ${N(money(k.custodyUsed))} · الرصيد ${N(money(k.custodyIn-k.custodyUsed))}. البنود المصروفة من العهدة تظهر في السجل «ضمن العهدة» ولا تُضاف للمصروف مرة ثانية.`:'';
  const cs=[...D.costs].sort((a,b)=>String(b.date||'').localeCompare(a.date||''));
  table('#t-costs',[['التاريخ'],['البند'],['المورد / المقاول'],['الوصف'],['المبلغ','n'],['الحالة'],['المرجع'],['']],
-  cs.map(c=>`<tr><td>${N(dmy(c.date))}</td><td>${esc(c.cat)}</td><td>${esc(c.party)}</td><td>${esc(c.desc)}</td><td class="n">${N(money(c.amount))}</td><td>${pillFor(c.status)}</td><td>${esc(c.ref)}</td><td>${act('costs',c._id)}</td></tr>`),
-  cs.length?`<td></td><td></td><td></td><td>المدفوع فعلاً</td><td class="n">${N(money(k.spent))}</td><td colspan="3" class="note">مستحق لم يُدفع ${N(money(k.due))}${k.custodyIn?` · عهدة ${N(money(k.custodyIn))}`:''}</td>`:'','لا توجد مصروفات مسجلة. ابدأ بتسجيل أول فاتورة أو دفعة لمقاول الباطن.');
+  cs.map(c=>`<tr><td>${N(dmy(c.date))}</td><td>${esc(c.cat)}</td><td>${esc(c.party)}</td><td>${esc(c.desc)}</td><td class="n">${N(money(c.amount))}</td><td>${c.fromCustody&&c.status==='مدفوع'?'<span class="pill">ضمن العهدة</span>':pillFor(c.status)}</td><td>${esc(c.ref)}</td><td>${act('costs',c._id)}</td></tr>`),
+  cs.length?`<td></td><td></td><td></td><td>المدفوع فعلاً</td><td class="n">${N(money(k.spent))}</td><td colspan="3" class="note">يشمل العهدة ${N(money(k.custodyIn))} · مستحق لم يُدفع ${N(money(k.due))}</td>`:'','لا توجد مصروفات مسجلة. ابدأ بتسجيل أول فاتورة أو دفعة لمقاول الباطن.');
 }
 function works(){
  const k=calc();$('#worksub').innerHTML=`الإنجاز الفعلي ${N(k.actual.toFixed(1)+'%')} مقابل المخطط ${N(k.planned.toFixed(1)+'%')} حتى اليوم، والنسبة موزونة بمدة كل نشاط. أدخل النسبة في الخانة وستُحفظ تلقائياً.`;
