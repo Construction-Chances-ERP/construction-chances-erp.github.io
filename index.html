@@ -179,7 +179,7 @@ const D={config:null,milestones:[],changes:[],costs:[],contracts:[],activities:[
 let db=null,canWrite=true;
 
 const OPTS={msStatus:['لم يُستحق','قُدّم المستخلص','معتمد','مدفوع'],chStatus:['مسودة','معتمد','مرفوض'],chKind:['إضافة','حذف','تعديل'],
- costStatus:['مستحق','مدفوع','عهدة'],ctType:['مقاول باطن','مورد','مورد ومركّب'],ctStatus:['مسودة','موقّع','جاري التنفيذ','منتهي','ملغي'],purStatus:['مخطط','طلب عروض','أمر شراء','تم التوريد'],apKind:['عينة','مخطط','مادة'],apRes:['قيد المراجعة','لم يُقدَّم','A معتمد','B معتمد بملاحظات','C مرفوض']};
+ costStatus:['مستحق','مدفوع','عهدة','مؤجل','ملغي'],ctType:['مقاول باطن','مورد','مورد ومركّب'],ctStatus:['مسودة','موقّع','جاري التنفيذ','منتهي','ملغي'],purStatus:['مخطط','طلب عروض','أمر شراء','تم التوريد'],apKind:['عينة','مخطط','مادة'],apRes:['قيد المراجعة','لم يُقدَّم','A معتمد','B معتمد بملاحظات','C مرفوض']};
 const cats=()=>Object.keys(D.config?.budget||{'التشطيبات (مقاول الباطن)':0,'الكهرباء':0,'الميكانيكا':0,'مصاريف عامة وإشراف':0});
 const FORMS={
  changes:{t:'أمر تغييري',f:[['no','رقم الأمر','text'],['title','الوصف','text',1],['kind','النوع','sel',OPTS.chKind],['value','القيمة قبل الضريبة (ريال)','num',1],['days','أثره على المدة (يوم)','num'],['date','التاريخ','date'],['status','الحالة','sel',OPTS.chStatus],['note','ملاحظات','area']]},
@@ -245,7 +245,7 @@ function home(){
  $('#nextpay').innerHTML=n?`<div class="k"><span class="lbl">${esc(n.name)} · ${N(n.pct+'%')}</span><b>${N(money(n.amount))}</b><small>${esc(n.cond)}</small><p class="note">الحالة: <span class="pill y">${esc(n.status||'لم يُستحق')}</span></p></div>`:'<div class="empty">كل الدفعات اتصرفت.</div>';
 }
 const act=(c,id)=>canWrite?`<button class="ic" title="تعديل" aria-label="تعديل" data-ed="${c}" data-id="${esc(id)}">✎</button>${['milestones','activities'].includes(c)?'':` <button class="ic" title="حذف" aria-label="حذف" data-del="${c}" data-id="${esc(id)}">×</button>`}`:'';
-const pillFor=s=>{const g=['مدفوع','معتمد','تم التوريد','A معتمد','B معتمد بملاحظات','موقّع','جاري التنفيذ','منتهي'],r=['مرفوض','C مرفوض','ملغي'],z=['لم يُقدَّم','لم يُستحق','مخطط','مسودة'];return `<span class="pill ${g.includes(s)?'g':r.includes(s)?'r':z.includes(s)?'':'y'}">${esc(s||'—')}</span>`};
+const pillFor=s=>{const g=['مدفوع','معتمد','تم التوريد','A معتمد','B معتمد بملاحظات','موقّع','جاري التنفيذ','منتهي'],r=['مرفوض','C مرفوض','ملغي'],z=['لم يُقدَّم','لم يُستحق','مخطط','مسودة','مؤجل'];return `<span class="pill ${g.includes(s)?'g':r.includes(s)?'r':z.includes(s)?'':'y'}">${esc(s||'—')}</span>`};
 function table(id,head,rows,foot,emptyMsg){const el=$(id);
  el.innerHTML=`<thead><tr>${head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}"><div class="empty">${emptyMsg}</div></td></tr>`}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:''}`;
  el.querySelectorAll('tbody tr').forEach(tr=>{let i=0;for(const td of tr.children){const sp=td.colSpan||1;if(sp===1)td.dataset.l=(head[i]&&head[i][0])||'';i+=sp}})}
