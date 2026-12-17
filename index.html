@@ -246,7 +246,8 @@ function home(){
 const act=(c,id)=>canWrite?`<button class="ic" title="تعديل" aria-label="تعديل" data-ed="${c}" data-id="${esc(id)}">✎</button>${['milestones','activities'].includes(c)?'':` <button class="ic" title="حذف" aria-label="حذف" data-del="${c}" data-id="${esc(id)}">×</button>`}`:'';
 const pillFor=s=>{const g=['مدفوع','معتمد','تم التوريد','A معتمد','B معتمد بملاحظات','موقّع','جاري التنفيذ','منتهي'],r=['مرفوض','C مرفوض','ملغي'],z=['لم يُقدَّم','لم يُستحق','مخطط','مسودة'];return `<span class="pill ${g.includes(s)?'g':r.includes(s)?'r':z.includes(s)?'':'y'}">${esc(s||'—')}</span>`};
 function table(id,head,rows,foot,emptyMsg){const el=$(id);
- el.innerHTML=`<thead><tr>${head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}"><div class="empty">${emptyMsg}</div></td></tr>`}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:''}`}
+ el.innerHTML=`<thead><tr>${head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}"><div class="empty">${emptyMsg}</div></td></tr>`}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:''}`;
+ el.querySelectorAll('tbody tr').forEach(tr=>{let i=0;for(const td of tr.children){const sp=td.colSpan||1;if(sp===1)td.dataset.l=(head[i]&&head[i][0])||'';i+=sp}})}
 function income(){
  const ms=[...D.milestones].sort((a,b)=>a.no-b.no);
  table('#t-ms',[['الدفعة'],['النسبة','n'],['المبلغ','n'],['شرط الاستحقاق'],['الحالة'],['تقديم المستخلص'],['الصرف'],['المصروف','n'],['']],
@@ -452,6 +453,27 @@ nav a.on{color:#a8ecc9;border-color:#2cc483;background:rgba(44,196,131,.10)}
 #login h2{color:var(--ink)}#login input{background:var(--field);border:1px solid var(--line2);color:var(--ink);border-radius:10px}
 #login button{background:var(--brand-grad);border-radius:12px;font-weight:500}#lerr{color:var(--red)}
 .sub,.note{color:var(--mute)}h2,h3{color:var(--ink)}
+</style>
+<style id="mobile-fix">
+@media(max-width:600px){
+ nav .wrap{flex-wrap:wrap;gap:2px;padding:4px 8px;justify-content:center}
+ nav a{padding:8px 10px;min-height:38px;font-size:13.5px;border-radius:10px;border-bottom-width:2px}
+ header h1{font-size:24px}header p{font-size:12.5px}
+ .band{padding:14px 12px}
+ .scroll{padding:4px 12px;border-radius:16px}
+ .stack tr{gap:2px;padding-block:12px}
+ .stack td{padding-inline-start:9.5em;font-size:13.5px;line-height:1.5}
+ .stack td::before{width:9em;margin-inline-start:-9.5em;font-size:12.5px}
+ .stack td:first-child{padding-inline-start:0;font-weight:700;font-size:15px;color:var(--ink)}
+ .stack td:first-child::before{content:none}
+ .stack td[data-l=""]{padding-inline-start:0}.stack td[data-l=""]::before{content:none}
+ .stack td.n{direction:rtl}
+ .stack tr.zone td{padding:8px 10px;border-radius:10px}
+ .stack tfoot tr{display:grid}.stack tfoot td{padding-inline-start:0}
+ .stack td .bar{min-width:0!important;width:100%}
+ .kpis{gap:10px}.k{padding:16px}
+ .row{margin:20px 0 8px}
+}
 </style>
 </body>
 </html>
