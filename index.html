@@ -45,7 +45,7 @@ nav a.on{color:var(--ink);border-color:var(--gold)}
   <div><h1>صالة أفراح العوجا</h1><p>عقد التشطيبات والكهرباء والميكانيكا · شركة فرص التشييد والتخطيط · 07-12-2026 إلى 10-04-2027</p></div>
   <div><div class="status" id="st">جارٍ تحميل البيانات…</div><div id="who" hidden></div></div>
 </div></header>
-<div id="login" hidden><form id="lform"><h2>تسجيل الدخول</h2><input id="lemail" type="text" placeholder="اسم المستخدم أو البريد" autocomplete="username" autocapitalize="off" required><input id="lcode" type="text" placeholder="كود التفعيل" autocomplete="one-time-code" autocapitalize="characters" hidden><input id="lpass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><input id="lpass2" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password" hidden><button type="submit" id="lsub">دخول</button><a href="#" id="lmode" style="font-size:13px;text-align:center;color:#2b3440">أول دخول؟ فعّل حسابك واختر كلمة المرور</a><div id="lerr"></div></form></div>
+<div id="login" hidden><form id="lform"><h2>تسجيل الدخول</h2><input id="lemail" type="text" placeholder="اسم المستخدم أو البريد" autocomplete="username" autocapitalize="off" required><input id="lcode" type="text" placeholder="كود التفعيل" autocomplete="one-time-code" autocapitalize="characters" hidden><input id="lpass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><input id="lpass2" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password" hidden><button type="submit" id="lsub">دخول</button><button type="button" id="lmode" style="background:transparent;border:1px solid #2cc483;color:#2cc483;font-weight:600">أول دخول؟ فعّل حسابك بالكود واختر كلمة المرور</button><div id="lerr"></div></form></div>
 <nav><div class="wrap">
   <a href="#home" data-t="home">الملخص</a><a href="#income" data-t="income">الإيرادات والدفعات</a><a href="#costs" data-t="costs">المصروفات والتكلفة</a><a href="#contracts" data-t="contracts">العقود</a><a href="#works" data-t="works">التنفيذ والجدول</a><a href="#supply" data-t="supply">المشتريات</a><a href="#approvals" data-t="approvals">اعتماد المخططات والعينات</a>
 </div></nav>
@@ -421,7 +421,7 @@ function makeDb(sb){
     $('#lsub').disabled=true;const r=await sb.rpc('activate_account',{p_user:user,p_code:$('#lcode').value.trim().toUpperCase(),p_password:p});$('#lsub').disabled=false;
     if(r.error){$('#lerr').textContent=/weak/.test(r.error.message)?'كلمة المرور يجب ألا تقل عن 8 أحرف.':'اسم المستخدم أو كود التفعيل غير صحيح، أو سبق تفعيل الحساب.';return}}
    const {data,error}=await sb.auth.signInWithPassword({email:user.includes('@')?user:user+'@cc-erp.test',password:$('#lpass').value});
-   if(error){$('#lerr').textContent='البريد أو كلمة المرور غير صحيحة.';return}session=data.session;$('#login').hidden=true;res()})})}
+   if(error){$('#lerr').textContent=act?'تم التفعيل لكن تعذر الدخول، أعد المحاولة.':'اسم المستخدم أو كلمة المرور غير صحيحة. إذا كان هذا أول دخول لك فاضغط زر «أول دخول؟ فعّل حسابك بالكود» واكتب الكود في خانة كود التفعيل.';return}session=data.session;$('#login').hidden=true;res()})})}
  const email=session.user.email;
  const {data:me}=await sb.from('members').select('name,role').ilike('email',email).maybeSingle();
  if(!me){$('#st').textContent='حسابك غير مضاف للمشروع. تواصل مع مدير المشروع.';canWrite=false;render();return}
