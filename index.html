@@ -47,7 +47,7 @@ nav a.on{color:var(--ink);border-color:var(--gold)}
 </div></header>
 <div id="login" hidden><form id="lform"><h2>تسجيل الدخول</h2><input id="lemail" type="text" placeholder="اسم المستخدم أو البريد" autocomplete="username" autocapitalize="off" required><input id="lcode" type="text" placeholder="كود التفعيل" autocomplete="one-time-code" autocapitalize="characters" hidden><input id="lpass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><input id="lpass2" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password" hidden><button type="submit" id="lsub">دخول</button><button type="button" id="lmode" style="background:transparent;border:1px solid #2cc483;color:#2cc483;font-weight:600">أول دخول؟ فعّل حسابك بالكود واختر كلمة المرور</button><div id="lerr"></div></form></div>
 <nav><div class="wrap">
-  <a href="#home" data-t="home">الملخص</a><a href="#income" data-t="income">الإيرادات والدفعات</a><a href="#costs" data-t="costs">المصروفات والتكلفة</a><a href="#contracts" data-t="contracts">العقود</a><a href="#works" data-t="works">التنفيذ والجدول</a><a href="#supply" data-t="supply">المشتريات</a><a href="#approvals" data-t="approvals">اعتماد المخططات والعينات</a>
+  <a href="#home" data-t="home">الملخص</a><a href="#income" data-t="income">الإيرادات والدفعات</a><a href="#costs" data-t="costs">المصروفات والتكلفة</a><a href="#contracts" data-t="contracts">العقود</a><a href="#works" data-t="works">التنفيذ والجدول</a><a href="#supply" data-t="supply">المشتريات</a><a href="#approvals" data-t="approvals">اعتماد المخططات والعينات</a><a href="#inbox" data-t="inbox">تقارير الموقع <span class="pill y" id="inboxBadge" hidden></span></a>
 </div></nav>
 
 <style>
@@ -145,7 +145,24 @@ h2{font-size:22px;margin:0 0 4px;line-height:1.2}h3{font-size:18px;margin:28px 0
   <div class="row"><h3>العينات والمواد</h3></div>
   <div class="scroll"><table class="tbl stack" id="t-ap-smp"></table></div>
 </section>
+
+<section class="view" id="v-inbox">
+  <h2>تقارير وصور الموقع</h2><p class="sub">ما يرفعه مقاول التشطيبات (صور وإنجازات) ومراقب الموقع (صور) من روابط الرفع الخاصة بهم. أصحاب الروابط لا يرون أي بيانات من المنصة.</p>
+  <div class="kpis" id="inkpis"></div>
+  <div class="row"><h3>الوارد</h3></div>
+  <div class="scroll"><table class="tbl stack" id="t-inbox"></table></div>
+</section>
 </div></main>
+<style>
+.pv{position:fixed;inset:0;z-index:30;background:rgb(0 0 0/.8);display:none;flex-direction:column;padding:16px;overflow:auto}
+.pv.on{display:flex}
+.pv .top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;margin-bottom:12px}
+.pv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.pv .grid a{display:block;border-radius:12px;overflow:hidden;background:#111;aspect-ratio:4/3}
+.pv .grid img{width:100%;height:100%;object-fit:cover;display:block}
+.pv .grid span{display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:14px}
+</style>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="صور التقرير"><div class="top"><b id="pvTitle"></b><button class="btn ghost" id="pvClose" type="button">إغلاق</button></div><div class="grid" id="pvGrid"></div></div>
 
 <style>
 .sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
@@ -176,7 +193,7 @@ const addWork=(s,n)=>{const d=parse(s);let k=0;while(k<n){d.setDate(d.getDate()+
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 
-const D={config:null,milestones:[],changes:[],costs:[],contracts:[],activities:[],daily:[],purchases:[],approvals:[],forecast:null,drawpkg:[]};
+const D={config:null,milestones:[],changes:[],costs:[],contracts:[],activities:[],daily:[],purchases:[],approvals:[],forecast:null,drawpkg:[],inbox:[]};
 let db=null,canWrite=true,isAdmin=false;
 
 const OPTS={msStatus:['لم يُستحق','قُدّم المستخلص','معتمد','مدفوع'],chStatus:['مسودة','معتمد','مرفوض'],chKind:['إضافة','حذف','تعديل'],
@@ -242,6 +259,7 @@ function home(){
  for(const p of D.approvals)if((p.result||'قيد المراجعة')==='قيد المراجعة'&&p.submitted&&addWork(p.submitted,3)<TODAY)A.push(`تجاوز طلب الاعتماد «${esc(p.title)}» مهلة الرد (${N(dmy(addWork(p.submitted,3)))}): أرسل تنبيهاً كتابياً، وتُضاف مدة التأخير إلى البرنامج الزمني للمشروع (المادة 9).`);
  for(const c of D.contracts){if(c.status==='ملغي')continue;const t=partyTotals(c.party);if(+c.value&&t.paid+t.due>+c.value)A.push(`تجاوز المدفوع والمستحق لـ «${esc(c.party)}» قيمة عقده (${N(money(c.value))}).`);if(c.endDate&&c.endDate<TODAY&&!['منتهي'].includes(c.status))A.push(`كان من المقرر انتهاء عقد «${esc(c.party)}» بتاريخ ${N(dmy(c.endDate))}.`)}
  for(const m of D.milestones)if(m.status==='قُدّم المستخلص'&&m.claimDate&&addWork(m.claimDate,5)<TODAY)A.push(`${esc(m.name)}: قُدّم المستخلص بتاريخ ${N(dmy(m.claimDate))} ومضت 5 أيام عمل دون صرف، ويحق بعد 7 أيام من الاستحقاق إيقاف الأعمال (المادة 16).`);
+ {const n=D.inbox.filter(x=>(x.status||'جديد')==='جديد').length;if(n)A.unshift(`وصلت ${N(n)} تقارير جديدة من الموقع (صور وإنجازات): راجعها في تبويب «تقارير الموقع».`)}
  $('#alerts').innerHTML=A.length?A.map(x=>`<li>${x}</li>`).join(''):'<li class="ok">لا توجد تنبيهات اليوم.</li>';
  const n=[...D.milestones].sort((a,b)=>a.no-b.no).find(m=>m.status!=='مدفوع');
  $('#nextpay').innerHTML=n?`<div class="k"><span class="lbl">${esc(n.name)} · ${N(n.pct+'%')}</span><b>${N(money(n.amount))}</b><small>${esc(n.cond)}</small><p class="note">الحالة: <span class="pill y">${esc(n.status||'لم يُستحق')}</span></p></div>`:'<div class="empty">كل الدفعات اتصرفت.</div>';
@@ -345,8 +363,16 @@ function contracts(){
    return `<tr><td><b>${esc(c.party)}</b>${c.contact?`<div class="note">${esc(c.contact)}</div>`:''}</td><td>${esc(c.type)}</td><td>${esc(c.scope)}${c.advance||c.retention?`<div class="note">مقدم ${N((+c.advance||0)+'%')} · محتجز ${N((+c.retention||0)+'%')}</div>`:''}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</td><td>${esc(c.cat)}</td><td class="n">${N(money(v))}</td><td class="n">${N(money(t.paid))}</td><td class="n">${N(money(t.due))}</td><td class="n">${N(money(v-t.paid-t.due))}${over?' <span class="pill r">تجاوز</span>':''}</td><td>${N(dmy(c.startDate))}${c.endDate?' ← '+N(dmy(c.endDate)):''}${late?' <span class="pill r">متأخر</span>':''}</td><td>${pillFor(c.status)}</td><td>${act('contracts',c._id)}</td></tr>`}),
   cs.length?`<td>الإجمالي</td><td></td><td></td><td></td><td class="n">${N(money(tv))}</td><td class="n">${N(money(tp))}</td><td class="n">${N(money(td))}</td><td class="n">${N(money(tv-tp-td))}</td><td colspan="3"></td>`:'','لا توجد عقود. ابدأ بتسجيل عقد مقاول التشطيبات وعقود موردي التكييف والمصعد.');
 }
-const VIEWS={home,income,costs,contracts,works,supply,approvals};
-function render(){const t=(location.hash||'#home').slice(1);const v=VIEWS[t]?t:'home';
+function inbox(){
+ const L=[...D.inbox].sort((a,b)=>String(b.at||b._id).localeCompare(a.at||a._id));
+ const nNew=L.filter(x=>(x.status||'جديد')==='جديد').length,nPh=L.reduce((s,x)=>s+(x.photos||[]).length,0);
+ $('#inkpis').innerHTML=`<div class="k"><span class="lbl">تقارير جديدة</span><b>${N(nNew)}</b><small>لم تُراجع بعد</small></div><div class="k"><span class="lbl">إجمالي التقارير</span><b>${N(L.length)}</b><small>من مقاول التشطيبات ${N(L.filter(x=>x.kind==='sub').length)} · من المراقب ${N(L.filter(x=>x.kind==='site').length)}</small></div><div class="k"><span class="lbl">الصور</span><b>${N(nPh)}</b><small>كل الصور المرفوعة</small></div>`;
+ table('#t-inbox',[['التاريخ'],['المصدر'],['الاسم'],['المنطقة'],['البند / الوصف'],['الإنجاز','n'],['الكمية'],['الصور'],['الحالة'],['']],
+  L.map(x=>{const st=x.status||'جديد';const t=String(x.at||'');return `<tr><td>${N(dmy(x.date||t.slice(0,10)))}${t.length>11?`<div class="note">${N(t.slice(11,16))}</div>`:''}</td><td><span class="pill ${x.kind==='sub'?'g':''}">${esc(x.source||(x.kind==='sub'?'مقاول التشطيبات':'مراقب الموقع'))}</span></td><td>${esc(x.name)}</td><td>${esc(x.zone)}</td><td>${x.work?`<b>${esc(x.work)}</b>`:''}${x.note?`<div class="note">${esc(x.note)}</div>`:''}</td><td class="n">${x.prog!=null?N(x.prog+'%'):''}</td><td>${esc(x.qty)}</td><td>${(x.photos||[]).length?`<button class="btn sm ghost" data-ph="${esc(x._id)}">عرض ${N((x.photos||[]).length)}</button>`:''}</td><td><span class="pill ${st==='جديد'?'y':'g'}">${esc(st)}</span></td><td>${canWrite&&st==='جديد'?`<button class="btn sm" data-rev="${esc(x._id)}">تمت المراجعة</button>`:''}</td></tr>`}),
+  '','لا توجد تقارير بعد. أرسل رابط الرفع لمقاول التشطيبات ومراقب الموقع.');
+}
+const VIEWS={home,income,costs,contracts,works,supply,approvals,inbox};
+function render(){{const n=D.inbox.filter(x=>(x.status||'جديد')==='جديد').length,bd=document.getElementById('inboxBadge');if(bd){bd.hidden=!n;bd.textContent=n}}const t=(location.hash||'#home').slice(1);const v=VIEWS[t]?t:'home';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
  try{VIEWS[v]()}catch(e){console.error(e)}}
@@ -362,6 +388,13 @@ function openForm(coll,id){if(!canWrite)return;const F=FORMS[coll];const cur=id?
  $('#ferr').textContent='';$('#sheet').classList.add('on');setTimeout(()=>$('#ffields input,#ffields select')?.focus(),30)}
 const closeForm=()=>{$('#sheet').classList.remove('on');edit=null};
 $('#fcancel').addEventListener('click',closeForm);
+let pvUrls=[];
+function closePV(){$('#pv').classList.remove('on');pvUrls.forEach(u=>URL.revokeObjectURL(u));pvUrls=[];$('#pvGrid').innerHTML=''}
+async function openPV(id){const x=D.inbox.find(r=>r._id===id);if(!x||!db)return;const P=x.photos||[];
+ $('#pvTitle').textContent=`${x.source||''} · ${x.name||''} · ${dmy(x.date)}`;$('#pvGrid').innerHTML=P.map((p,i)=>`<a id="pv${i}" target="_blank" rel="noopener"><span>جارٍ التحميل…</span></a>`).join('');$('#pv').classList.add('on');
+ for(let i=0;i<P.length;i++){try{const u=URL.createObjectURL(await db.file(P[i].id,P[i].parts,'image/jpeg'));pvUrls.push(u);const a=$('#pv'+i);if(a){a.href=u;a.innerHTML=`<img src="${u}" alt="صورة ${i+1}">`}}catch(_){const a=$('#pv'+i);if(a)a.innerHTML='<span>تعذّر تحميل الصورة</span>'}}}
+$('#pv').addEventListener('click',e=>{if(e.target.id==='pv')closePV()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv').classList.contains('on'))closePV()});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 $('#form').addEventListener('submit',async e=>{e.preventDefault();if(!edit||!db)return;const F=FORMS[edit.coll];const o={};
@@ -372,6 +405,9 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();if(!edit||!db)
  catch(err){$('#ferr').textContent=err?.code==='quota_exceeded'?'امتلأت المساحة: احذف سجلات قديمة.':'تعذّر الحفظ. حاول مرة أخرى.'}
  finally{$('#fsave').disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pvClose'){closePV();return}
+ if(b.dataset.rev){if(!db||!canWrite)return;b.disabled=true;try{await db.doc('inbox/'+b.dataset.rev).update({status:'تمت المراجعة',reviewed:new Date().toISOString()})}catch(_){b.disabled=false;alert('تعذّر الحفظ. حاول مرة أخرى.')}return}
+ if(b.dataset.ph){openPV(b.dataset.ph);return}
  if(b.dataset.pdf){if(!db)return;const w=b.dataset.dl?null:window.open('','_blank');const t=b.textContent;b.textContent='جارٍ التحميل…';b.disabled=true;
   try{const u=URL.createObjectURL(await db.file(b.dataset.pdf,+b.dataset.n));
    if(w)w.location.href=u;else{const a=document.createElement('a');a.href=u;a.download=b.dataset.name.replace(/[\\/:*?"<>|]/g,'-')+'.pdf';document.body.appendChild(a);a.click();a.remove()}
@@ -395,9 +431,9 @@ function makeDb(sb){
  sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{const c=(pl.new&&pl.new.coll)||(pl.old&&pl.old.coll);if(c)refresh(c).catch(()=>{})}).subscribe();
  setInterval(()=>{for(const c in L.colls)loadColl(c).catch(()=>{});for(const p in L.docs)loadDoc(p).catch(()=>{})},60000);
  return{
-  async file(key,n){const ids=Array.from({length:n},(_,k)=>key+'-'+k);const {data,error}=await sb.from('docs').select('id,data').eq('coll','files').in('id',ids);if(error)throw error;
+  async file(key,n,mime){const ids=Array.from({length:n},(_,k)=>key+'-'+k);const {data,error}=await sb.from('docs').select('id,data').eq('coll','files').in('id',ids);if(error)throw error;
    if(!data||data.length!==n)throw new Error('missing parts');const b64=data.sort((a,b)=>a.data.part-b.data.part).map(r=>r.data.b64).join('');
-   const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type:'application/pdf'})},
+   const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type:mime||'application/pdf'})},
   doc(p){const [c,id]=p.split('/');return{
    onSnapshot(cb,err){(L.docs[p]=L.docs[p]||[]).push([cb,err]);loadDoc(p).catch(e=>err&&err(e))},
    async update(o){const {data:cur,error:e1}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle();if(e1)throw e1;
@@ -434,6 +470,7 @@ function makeDb(sb){
  const done=snap=>{if(pending>0){pending--;if(!pending){clearTimeout(timer)}}$('#st').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
  const err=e=>{clearTimeout(timer);$('#st').textContent='حدثت مشكلة أثناء تحميل البيانات.'};
  db.doc('config/project').onSnapshot(s=>{D.config=s.exists?s.data():null;done(s);render()},err);
+ db.collection('inbox').onSnapshot(s=>{D.inbox=s.docs.map(d=>({...d.data(),_id:d.id}));render()},()=>{});
  db.collection('drawpkg').onSnapshot(s=>{D.drawpkg=s.docs.map(d=>({...d.data(),_id:d.id}));render()},()=>{});
  db.doc('forecast/next10').onSnapshot(s=>{D.forecast=s.exists?s.data():null;render()},()=>{});
  for(const c of ['milestones','changes','costs','contracts','activities','daily','purchases','approvals'])
