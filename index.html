@@ -228,9 +228,9 @@ function calc(){
  const forecast=Object.keys({...budget,...byCat,...dueByCat}).reduce((s,k)=>s+Math.max(+budget[k]||0,(byCat[k]||0)+(dueByCat[k]||0)),0);
  const revenue=exVat+chApproved;
  let wt=0,pl=0,ac=0;
- for(const a of D.activities){const w=Math.max(1,+a.dur||1);wt+=w;ac+=w*Math.min(100,+a.prog||0)/100;
+ for(const a of D.activities){if(a.status==='ملغي')continue;const w=Math.max(1,+a.dur||1);wt+=w;ac+=w*Math.min(100,+a.prog||0)/100;
   const s=parse(a.start),e=parse(a.end),t=parse(TODAY);let f=0;if(t>=e)f=1;else if(t>s)f=(t-s)/((e-s)||1);pl+=w*f}
- const late=D.activities.filter(a=>a.end<TODAY&&(+a.prog||0)<100);
+ const late=D.activities.filter(a=>a.status!=='ملغي'&&a.end<TODAY&&(+a.prog||0)<100);
  return {contract,exVat,received,chApproved,spent,due,custodyIn,custodyUsed,paidOut,byCat,dueByCat,budget,bTot,forecast,revenue,profit:revenue-forecast,
   cash:received/1.15-paidOut,actual:wt?ac/wt*100:0,planned:wt?pl/wt*100:0,late,start:C.start||'2026-12-07',end:C.end||'2027-04-10'};
 }
@@ -296,8 +296,8 @@ function works(){
  const zones=[...new Set(D.activities.map(a=>a.zone))];const rows=[];
  for(const z of zones){rows.push(`<tr class="zone"><td colspan="7">${esc(z)}</td></tr>`);
   for(const a of D.activities.filter(x=>x.zone===z).sort((x,y)=>(x.ord||0)-(y.ord||0))){const p=+a.prog||0;
-   const st=p>=100?'<span class="pill g">مكتمل</span>':a.end<TODAY?'<span class="pill r">متأخر</span>':(a.aStart&&a.aStart<=TODAY)||a.start<=TODAY?'<span class="pill y">قيد التنفيذ</span>':'<span class="pill">لم يبدأ</span>';
-   rows.push(`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td>${N(dmy(a.start))}</td><td>${N(dmy(a.end))}</td><td>${st}</td><td><input class="prog" type="number" min="0" max="100" step="5" inputmode="numeric" aria-label="نسبة إنجاز ${esc(a.code)}" data-prog="${esc(a._id)}" value="${p}" ${canWrite?'':'disabled'}></td><td>${act('activities',a._id)}</td></tr>`)}}
+   const cx=a.status==='ملغي';const st=cx?'<span class="pill r">ملغي</span>':p>=100?'<span class="pill g">مكتمل</span>':a.end<TODAY?'<span class="pill r">متأخر</span>':(a.aStart&&a.aStart<=TODAY)||a.start<=TODAY?'<span class="pill y">قيد التنفيذ</span>':'<span class="pill">لم يبدأ</span>';
+   rows.push(`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td>${N(dmy(a.start))}</td><td>${N(dmy(a.end))}</td><td>${st}</td><td><input class="prog" type="number" min="0" max="100" step="5" inputmode="numeric" aria-label="نسبة إنجاز ${esc(a.code)}" data-prog="${esc(a._id)}" value="${p}" ${canWrite&&!cx?'':'disabled'}></td><td>${act('activities',a._id)}</td></tr>`)}}
  table('#t-acts',[['الكود'],['النشاط'],['البداية'],['النهاية'],['الحالة'],['الإنجاز %'],['']],rows,'','لم يُحمَّل البرنامج الزمني بعد.');
  const dl=[...D.daily].sort((a,b)=>String(b.date||'').localeCompare(a.date||''));
  table('#t-daily',[['التاريخ'],['العمالة','n'],['الأعمال المنفذة'],['معوقات وملاحظات'],['']],
