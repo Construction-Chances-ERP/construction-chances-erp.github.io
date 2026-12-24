@@ -42,7 +42,7 @@ nav a{flex:none;padding:12px 14px;min-height:44px;color:var(--mute);text-decorat
 nav a.on{color:var(--ink);border-color:var(--gold)}
 </style>
 <header class="band"><div class="wrap">
-  <div><h1>صالة أفراح العوجا</h1><p>عقد التشطيبات والكهرباء والميكانيكا · شركة فرص التشييد والتخطيط · 07-12-2026 إلى 10-04-2027</p></div>
+  <div><h1>صالة أفراح العوجا</h1><p>عقد التشطيبات والكهرباء والميكانيكا · شركة فرص التشييد والتخطيط · <span id="hdrDates">14-12-2026 إلى 17-04-2027</span></p></div>
   <div><div class="status" id="st">جارٍ تحميل البيانات…</div><div id="who" hidden></div></div>
 </div></header>
 <div id="login" hidden><form id="lform"><h2>تسجيل الدخول</h2><input id="lemail" type="text" placeholder="اسم المستخدم أو البريد" autocomplete="username" autocapitalize="off" required><input id="lcode" type="text" placeholder="كود التفعيل" autocomplete="one-time-code" autocapitalize="characters" hidden><input id="lpass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required><input id="lpass2" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password" hidden><button type="submit" id="lsub">دخول</button><button type="button" id="lmode" style="background:transparent;border:1px solid #2cc483;color:#2cc483;font-weight:600">أول دخول؟ فعّل حسابك بالكود واختر كلمة المرور</button><div id="lerr"></div></form></div>
@@ -232,7 +232,7 @@ function calc(){
   const s=parse(a.start),e=parse(a.end),t=parse(TODAY);let f=0;if(t>=e)f=1;else if(t>s)f=(t-s)/((e-s)||1);pl+=w*f}
  const late=D.activities.filter(a=>a.status!=='ملغي'&&a.end<TODAY&&(+a.prog||0)<100);
  return {contract,exVat,received,chApproved,spent,due,custodyIn,custodyUsed,paidOut,byCat,dueByCat,budget,bTot,forecast,revenue,profit:revenue-forecast,
-  cash:received/1.15-paidOut,actual:wt?ac/wt*100:0,planned:wt?pl/wt*100:0,late,start:C.start||'2026-12-07',end:C.end||'2027-04-10'};
+  cash:received/1.15-paidOut,actual:wt?ac/wt*100:0,planned:wt?pl/wt*100:0,late,start:C.start||'2026-12-14',end:C.end||'2027-04-17'};
 }
 
 /* ---------- views ---------- */
@@ -372,7 +372,7 @@ function inbox(){
   '','لا توجد تقارير بعد. أرسل رابط الرفع لمقاول التشطيبات ومراقب الموقع.');
 }
 const VIEWS={home,income,costs,contracts,works,supply,approvals,inbox};
-function render(){{const n=D.inbox.filter(x=>(x.status||'جديد')==='جديد').length,bd=document.getElementById('inboxBadge');if(bd){bd.hidden=!n;bd.textContent=n}}const t=(location.hash||'#home').slice(1);const v=VIEWS[t]?t:'home';
+function render(){{const C=D.config,h=document.getElementById('hdrDates');if(C&&h&&C.start&&C.end)h.textContent=`${dmy(C.start)} إلى ${dmy(C.end)}${C.startNote?' · '+C.startNote:''}`}{const n=D.inbox.filter(x=>(x.status||'جديد')==='جديد').length,bd=document.getElementById('inboxBadge');if(bd){bd.hidden=!n;bd.textContent=n}}const t=(location.hash||'#home').slice(1);const v=VIEWS[t]?t:'home';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===v));
  try{VIEWS[v]()}catch(e){console.error(e)}}
